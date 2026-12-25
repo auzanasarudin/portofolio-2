@@ -1,0 +1,20 @@
+const {chromium}=require('playwright'),fs=require('fs');const base=process.argv[2];(async()=>{const b=await chromium.launch();const errs=[];
+const pg=async(w,o={})=>{const p=await b.newPage({viewport:{width:w,height:900},...o});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&!/ERR_|fonts/.test(m.text())&&errs.push(m.text()));return p};
+const of=async(p,n)=>{const d=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);console.log(d<=0?'ok  ':'FAIL','no sideways scroll',n,d)};
+for(const w of [1200,390,320])for(const f of ['index.html','tool.html','calculators.html']){const p=await pg(w);await p.goto(base+'/'+f);await p.waitForTimeout(500);await of(p,f+' '+w);await p.close()}
+const p=await pg(1200);await p.goto(base+'/tool.html');const t=s=>p.textContent(s);const ck=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,x);
+ck('mixed-cell hint',/Cell B on its own/.test(await t('#pnote')),await t('#pnote'));
+await p.selectOption('#fCell','B');ck('cell B signals',/day 19/.test(await t('#pnote')),await t('#pnote'));
+await p.fill('#fFrom','99');ck('empty range',/No shifts match/.test(await t('#msg')));await p.fill('#fFrom','1');await p.selectOption('#fCell','');
+await p.fill('#sCap','');ck('unknown cap',/upper bound/.test(await t('#sOut')));await p.fill('#sCap','12');ck('fast finishing',/cells are the limit/.test(await t('#sOut')));await p.fill('#sDem','3');ck('demand limit',/after the cells/.test(await t('#sOut')));
+await p.fill('#tB','1');ck('random tips',/Do not schedule/.test(await t('#tOut')));await p.fill('#tB','0');ck('bad shape',/above zero/.test(await t('#tOut')));
+const [d]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);const c=fs.readFileSync(await d.path(),'utf8');ck('export',/SIMULATED sample/.test(c)&&/"OEE","0.57/.test(c));
+await p.click('#load');ck('no files msg',/Choose both/.test(await t('#umsg')));
+const up=async(s,x)=>{await p.setInputFiles('#uShift',{name:'s.csv',mimeType:'text/csv',buffer:Buffer.from(s)});await p.setInputFiles('#uStop',{name:'t.csv',mimeType:'text/csv',buffer:Buffer.from(x)});await p.click('#load');await p.waitForTimeout(200);return t('#umsg')};
+const S='day,shift,cell,planned_production_min,run_min,downtime_min,ideal_cycle_min,total_count,first_pass_good,rework,scrap,arc_on_min,energy_kwh,wire_kg,gas_m3\n1,1,X,450,360,90,10,30,27,2,1,180,30,13.5,3.24\n',T='day,shift,cell,category,duration_min,continued\n1,1,X,"<img src=x onerror=alert(1)>, a",90,0\n';
+ck('missing column',/missing the column/.test(await up('a,b\n1,2\n',T)));ck('inconsistent',/does not equal/.test(await up(S.replace('360','300'),T)));
+ck('good upload',/Loaded 1 shifts/.test(await up(S,T)));ck('OEE 60%',/60\.0%/.test(await t('#tiles')));ck('html escaped',await p.locator('#pareto img').count()==0);ck('own label',/YOUR DATA/.test(await t('#src')));
+await p.click('#reset');ck('reset',/57\.5%/.test(await t('#tiles')));
+const k=await pg(1200);await k.goto(base+'/calculators.html');const kt=s=>k.textContent(s);ck('joint cost',/1\.27/.test(await kt('#jO')));await k.fill('#j_leg_mm','12');ck('leg 12 = 4x',/5\.09/.test(await kt('#jO')));await k.fill('#j_leg_mm','');ck('empty input message',/enter a number/.test(await kt('#jO')));await k.fill('#j_leg_mm','6');ck('economic life',/kept 12 years/.test(await kt('#cO')));await k.fill('#c_growth','0');ck('no growth',/still falling/.test(await kt('#cO')));await k.fill('#c_growth','18');ck('rul shown',/Estimated time left/.test(await kt('#uO')),await kt('#uO'));await k.fill('#uH','3');ck('rul too early',/Not enough readings/.test(await kt('#uO')));await k.fill('#uH','12');await k.screenshot({path:process.argv[3]+'/calc.png',fullPage:true});const q=await pg(1200,{colorScheme:'dark'});await q.goto(base+'/tool.html');await q.waitForTimeout(500);await q.screenshot({path:process.argv[3]+'/dark.png'});
+for(const [w,n] of [[1200,'c1'],[390,'c2']]){const z=await pg(w);await z.goto(base+'/index.html');await z.waitForTimeout(500);await z.screenshot({path:process.argv[3]+'/'+n+'.png',fullPage:true})}
+console.log('page errors',errs);await b.close()})()

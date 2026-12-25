@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The biggest downtime bar was the wrong place to start | Auzan Asarudin</title>
+<meta name="description" content="Independent engineering study, simulated case: two robotic welding cells, 40 paired simulation runs, and why the largest bar on a downtime Pareto delivered less than a third of its promised gain.">
+<meta property="og:title" content="The biggest downtime bar was the wrong place to start">
+<meta property="og:description" content="A simulated study of two robotic welding cells, with an interactive tool, open data and open code.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><div class="w"><a class="logo" href="../index.html">auzan<i>_</i></a><nav><a href="index.html" aria-current="page">Case study</a><a href="tool.html">Tool</a><a href="calculators.html">Calculators</a></nav></div></div>
+<div class="sim"><div class="w">INDEPENDENT ENGINEERING STUDY · SIMULATED CASE. All figures come from an invented production line, not from any company.</div></div>
+<main class="w">
+<h1>The biggest downtime bar was the wrong place to start</h1>
+<p class="lead">In a simulated line with two robotic welding cells, halving the largest cause of downtime looked like 101 extra parts a month. Only 31 reached the end of the line, because the next station could not take the rest.</p>
+<p><a class="btn" href="tool.html">Open the tool</a><a class="btn o" href="#limits">Read the limits</a></p>
+<div class="tiles">
+<div class="tile"><span>Gain expected from the downtime chart</span><b>101 parts</b><small>per 30 production days</small></div>
+<div class="tile"><span>Gain after simulating the whole line</span><b>31 parts</b><small>95% interval: 27 to 36</small></div>
+<div class="tile"><span>Payback expected</span><b>4 months</b><small>on a $6,000 kitting cart</small></div>
+<div class="tile"><span>Payback after simulation</span><b>30 months</b><small>with the same assumed costs</small></div>
+</div>
+
+<h2>The problem</h2>
+<p>A welding cell stops often. Someone ranks the stops by hours lost, and the team attacks the longest bar. That is sensible for one machine. A factory ships parts through several stations, though, and a minute saved at one of them only counts if the next one can use it.</p>
+<p>The question for this study was simple: which fix in the welding area is worth paying for, once throughput, cost and the next station are all considered?</p>
+
+<h2>What others have found</h2>
+<ul>
+<li>Ljungberg measured about 20 cases and found an average OEE near 55%, with most attention going to breakdowns and too little to speed losses and short stops [1].</li>
+<li>Bengtsson and colleagues list common OEE misunderstandings, including that it ignores money and that its link to productivity is not always clear [2].</li>
+<li>Muthiah and Huang proposed a factory-level measure because machine OEE does not describe a connected line [3].</li>
+<li>Roser and colleagues showed how to find a bottleneck from machine states, and that it can move over time [4].</li>
+</ul>
+<p>Toyota's rule of stopping when something is abnormal and producing only what the next process needs, and Goldratt's rule of finding the constraint first, point the same way: look at the flow before the machine.</p>
+
+<h2>How the study works</h2>
+<div class="card"><svg viewBox="0 0 760 170" role="img" aria-label="Cells A and B feed a buffer of up to 12 parts, then one finishing station, then shipping" style="width:100%;height:auto;font:600 15px var(--s)"><g fill="var(--card)" stroke="var(--mute)" stroke-width="1.5"><rect x="4" y="12" width="170" height="58" rx="8"/><rect x="4" y="100" width="170" height="58" rx="8"/><rect x="250" y="56" width="130" height="58" rx="8" stroke-dasharray="5 4"/><rect x="456" y="56" width="140" height="58" rx="8" stroke="var(--acc)" stroke-width="2.5"/><rect x="672" y="56" width="84" height="58" rx="8"/></g><g stroke="var(--mute)" stroke-width="1.5" fill="none"><path d="M174 41H212V78H244M174 129H212V92H244M380 85H450M596 85H666"/><path d="M238 73l7 5-7 5M238 87l7 5-7 5M444 80l7 5-7 5M660 80l7 5-7 5"/></g><g fill="var(--ink)" text-anchor="middle"><text x="89" y="37">Welding cell A</text><text x="89" y="125">Welding cell B</text><text x="315" y="81">Buffer</text><text x="526" y="81">Finishing</text><text x="714" y="90">Ship</text></g><g fill="var(--mute)" text-anchor="middle" style="font-weight:400;font-size:14px"><text x="89" y="57">10 min ideal cycle</text><text x="89" y="144">14 min ideal cycle</text><text x="315" y="101">12 parts max</text><text x="526" y="101">8 or 9.5 min</text></g></svg></div>
+<ol>
+<li><b>Generate.</b> A discrete-event model runs both cells for 30 days of two shifts, with seven random stop causes, short stops, rework and scrap. It writes the same logs a real cell would.</li>
+<li><b>Measure.</b> OEE, cost per part and the downtime ranking are calculated from those logs in Python, in SQL and again in the browser. All three must agree.</li>
+<li><b>Estimate.</b> Two quick calculations predict each improvement. One turns every recovered minute into parts. The other caps the result at what finishing can take.</li>
+<li><b>Test.</b> The full line is simulated 40 times with and without each change, using the same random events on both sides and seeds that were never used to build the model.</li>
+</ol>
+
+<h2>What came out</h2>
+<h3>Four options, one ranking on paper and another on the line</h3>
+<p class="mu sm">Extra finished parts per 30 days</p>
+<div class="lg"><span><i class="c"></i>Expected from the downtime chart</span><span><i></i>Simulated on the whole line</span></div>
+<div id="opts"></div>
+<p style="margin-top:14px">Speeding up finishing never appears on the welding downtime chart, so its expected gain there is zero. In the simulation it gave the largest gain of the four. Doing both, kitting and finishing, gave 209 parts, more than the 145 you get by adding the two separate results.</p>
+<div class="tw"><table id="money"><tr><th>Option</th><th class="n">Assumed cost</th><th class="n">Net gain per year</th><th class="n">Payback</th></tr></table></div>
+
+<h3>The downtime chart is right when the next station has room</h3>
+<p class="mu sm">Extra parts from halving the wait for parts, as finishing gets faster or slower than assumed. Shaded lines show the 95% interval.</p>
+<div class="card"><div id="sweep"></div><p class="sm mu" style="margin:6px 0 0">Horizontal: finishing cycle time against the base case. Vertical: extra parts per 30 days.</p></div>
+<p>With fast finishing, the simulation gives about 99 parts and the simple estimate of 101 holds. That also shows the two methods agree where they should. Around the base case the result drops sharply, and with slow finishing the gain disappears.</p>
+
+<h2>I tried to break the conclusion, and partly succeeded</h2>
+<p>My first conclusion was "fix finishing first". Eight changed versions of the line, run with new random numbers, showed that this is too strong.</p>
+<div class="tw"><table id="inv"><tr><th>What was changed</th><th class="n">Kitting cart, net per year</th><th class="n">Faster finishing, net per year</th><th>Better choice</th></tr></table></div>
+<p>If finishing were only 10% faster than assumed, the kitting cart would win. So the defensible lesson is narrower and more useful: <b>find out how close the next station is to its limit before ranking anything.</b> A small error in that one number reverses the ranking.</p>
+<p>A second warning concerns proof. Monthly output in the simulation varies by about 41 parts (one standard deviation) for no reason other than chance. A real gain of 30 parts is smaller than that. Comparing one month before with one month after would prove very little.</p>
+
+<h2>Quality: one cell hid behind the other</h2>
+<p>I planted a fault in cell B on days 19 to 23. With both cells on one control chart, every day looks normal. With cell B on its own, four of those five days cross the limit. The tool now checks each cell separately and says so. This is the Measure and Analyse part of a Six Sigma project, and the lesson is an old one: split the data by source before you trust it.</p>
+
+<h2>Maintenance: scheduled is not always better, and neither is prediction</h2>
+<p>A small companion model fits tip-life data and picks the cheapest change interval. For tips that wear out, the policy cut simulated cost by 47% on unseen data compared with running to failure. For tips that fail at random, it made things about 4% worse. Check the failure pattern before writing the schedule.</p>
+<p>I also built a prototype that reads a simulated wear signal and estimates the hours left. On 400 units it had never seen, it cost $0.45 per arc hour against $0.72 for a fixed schedule. A plain "service it when the reading passes the limit" rule cost $0.42. The simpler rule won, so that is where I would start. <a href="calculators.html#rul">Try it</a>.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>This is a <b>simulated result</b>. No factory has tested it, and no customer has saved money with it.</li>
+<li>Cycle times, stop rates, margins and improvement costs are my assumptions. The interval around each figure covers random variation only, not wrong assumptions.</li>
+<li>Real logs are messier: stops go unrecorded, causes are miscoded and operators change how they work.</li>
+<li>The model assumes every extra part can be sold. If demand is the limit, no option here pays back.</li>
+<li>A faster finishing cycle must not weaken inspection or safety. The model cannot see either.</li>
+<li>OEE definitions here follow common practice. I have not claimed conformity with ISO 22400.</li>
+</ul>
+
+<h2>What this means for a plant manager</h2>
+<ol>
+<li>Ask what the next station can take before approving a downtime project.</li>
+<li>Ask for the gain in shipped parts, not recovered minutes.</li>
+<li>Ask how much output varies in a normal month. If the promised gain is smaller, plan a longer trial.</li>
+</ol>
+
+<h2>Check it yourself</h2>
+<p>The data and code are open. The test suite covers a hand calculation, a published NIST control chart example, line output against theory and agreement between the Python and browser versions.</p>
+<p class="sm"><a href="data/shift_log.csv" download>Shift log</a> · <a href="data/stop_log.csv" download>Stop log</a> · <a href="data/finishing_log.csv" download>Finishing log</a> · <a href="data/leg_size.csv" download>Weld size samples</a> · <a href="https://github.com/auzanasarudin/portofolio-2/tree/main/p001/source">Source code and tests</a></p>
+<h3>Next improvements</h3>
+<ul><li>Replace assumed stop rates with an anonymised log from a real cell, with permission.</li><li>Add changeover sequencing and operator availability.</li><li>Measure energy per part on a real cell instead of using fixed power values.</li></ul>
+
+<h2>References</h2>
+<ol class="sm">
+<li>Ljungberg, Õ. (1998). Measurement of overall equipment effectiveness as a basis for TPM activities. <i>International Journal of Operations &amp; Production Management</i>, 18(5), 495–507. <a href="https://doi.org/10.1108/01443579810206334">doi:10.1108/01443579810206334</a></li>
+<li>Bengtsson, M., Andersson, L.-G., Ekström, P. (2020). Misconceptions within the use of overall equipment effectiveness. <i>Advances in Transdisciplinary Engineering</i>. <a href="https://doi.org/10.3233/ATDE200141">doi:10.3233/ATDE200141</a></li>
+<li>Muthiah, K. M. N., Huang, S. H. (2007). Overall throughput effectiveness (OTE) metric for factory-level performance monitoring and bottleneck detection. <i>International Journal of Production Research</i>, 45(20), 4753–4769. <a href="https://doi.org/10.1080/00207540600786731">doi:10.1080/00207540600786731</a></li>
+<li>Roser, C., Nakano, M., Tanaka, M. (2001). A practical bottleneck detection method. <i>Winter Simulation Conference</i>, 949–953. <a href="https://doi.org/10.1109/WSC.2001.977398">doi:10.1109/WSC.2001.977398</a>; and (2002) Shifting bottleneck detection. <a href="https://doi.org/10.1109/WSC.2002.1166360">doi:10.1109/WSC.2002.1166360</a></li>
+<li>Sargent, R. G. (2007). Verification and validation of simulation models. <i>Winter Simulation Conference</i>, 124–137. <a href="https://doi.org/10.1109/WSC.2007.4419595">doi:10.1109/WSC.2007.4419595</a></li>
+<li>Li, J., Meerkov, S. M. (2009). <i>Production Systems Engineering</i>. Springer. <a href="https://doi.org/10.1007/978-0-387-75579-3">doi:10.1007/978-0-387-75579-3</a></li>
+<li>NIST/SEMATECH. <i>e-Handbook of Statistical Methods</i>, section 6.3.2.2. <a href="https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm">itl.nist.gov</a></li>
+</ol>
+
+<h2>Have a cell that stops too often?</h2>
+<p>Try the tool with your own log. If you would like a second pair of eyes on the result, send me a message with what the cell makes and what comes after it.</p>
+<p><a class="btn" href="tool.html#own">Try it with your data</a><a class="btn o" href="https://wa.me/6283147629729?text=Hello%20Auzan%2C%20I%20read%20your%20welding%20cell%20study.">WhatsApp</a><a class="btn o" href="https://id.linkedin.com/in/auzan-asarudin-261585411">LinkedIn</a></p>
+</main>
+<footer><div class="w">© 2026 Auzan Asarudin · Bekasi, Indonesia</div></footer>
+<script src="chart.js"></script><script src="data.js"></script>
+<script>
+(function () {
+  var D = P001_DATA, O = D.scenario.options, $ = function (i) { return document.getElementById(i); }, r = Math.round;
+  var usd = function (v) { return (v < 0 ? '−$' : '$') + Math.abs(r(v)).toLocaleString('en-US'); };
+  $('opts').innerHTML = O.slice(0, 4).map(function (o) { var a = r(o.estimate.naive), b = r(o.des.parts); return '<div class="br pair"><span>' + o.name + '</span><span class="t"><i class="c" style="width:' + a / 1.25 + '%"></i><i style="width:' + b / 1.25 + '%"></i></span><span class="v">' + a + '<br>' + b + ' ± ' + r(o.des.parts_ci) + '</span></div>'; }).join('');
+  $('money').insertAdjacentHTML('beforeend', O.slice(0, 5).map(function (o) { var one = 0, rec = 0; o.keys.forEach(function (k) { one += D.config.options[k].one_off_usd; rec += D.config.options[k].recurring_usd_per_year; }); var e = o.economics; return '<tr><td>' + o.name + '</td><td class="n">' + usd(one) + ' + ' + usd(rec) + '/yr</td><td class="n">' + usd(e.net_per_year) + ' ± ' + r(e.net_ci).toLocaleString('en-US') + '</td><td class="n">' + (e.payback_months ? r(e.payback_months) + ' months' : 'never') + '</td></tr>'; }).join(''));
+  $('inv').insertAdjacentHTML('beforeend', D.inversion.cases.map(function (c) { return '<tr><td>' + c.case + '</td><td class="n">' + usd(c.o1_net) + '</td><td class="n">' + usd(c.o4_net) + '</td><td>' + (c.o4_better ? 'Finishing' : '<b>Kitting cart</b>') + '</td></tr>'; }).join(''));
+  function draw() { var s = D.scenario.sweep; lineChart($('sweep'), { x: s.map(function (p) { return r(p.finishing_cycle_factor * 100) + '%'; }), y: s.map(function (p) { return p.o1_parts; }), band: s.map(function (p) { return [p.o1_parts - p.ci, p.o1_parts + p.ci]; }), dots: 1, min: -20, max: 120, h: 270, fmt: function (v) { return r(v); }, tip: function (i) { return 'Finishing at ' + r(s[i].finishing_cycle_factor * 100) + '% of base cycle: ' + r(s[i].o1_parts) + ' ± ' + r(s[i].ci) + ' parts'; }, label: 'Extra parts fall from 99 with fast finishing to about zero with slow finishing' }); }
+  draw(); var w = innerWidth; addEventListener('resize', function () { if (innerWidth !== w) { w = innerWidth; draw(); } });
+})();
+</script>
+</body>
+</html>

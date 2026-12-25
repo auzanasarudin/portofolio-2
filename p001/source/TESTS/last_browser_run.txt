@@ -1,0 +1,34 @@
+ok   no sideways scroll index.html 1200 0
+ok   no sideways scroll tool.html 1200 0
+ok   no sideways scroll calculators.html 1200 0
+ok   no sideways scroll index.html 390 0
+ok   no sideways scroll tool.html 390 0
+ok   no sideways scroll calculators.html 390 0
+ok   no sideways scroll index.html 320 0
+ok   no sideways scroll tool.html 320 0
+ok   no sideways scroll calculators.html 320 0
+ok   mixed-cell hint Cell B on its own is outside its limits on day 19, 20, 22, 23. Mixing cells hides this, so filter by cell. Dashed lines: average and upper limit.
+ok   cell B signals Outside the limits on day 19, 20, 22, 23. Look for a specific cause. Limits come from the first 15 days shown. Dashed lines: average and upper limit.
+ok   empty range 
+ok   unknown cap 
+ok   fast finishing 
+ok   demand limit 
+ok   random tips 
+ok   bad shape 
+ok   export 
+ok   no files msg 
+ok   missing column 
+ok   inconsistent 
+ok   good upload 
+ok   OEE 60% 
+ok   html escaped 
+ok   own label 
+ok   reset 
+ok   joint cost 
+ok   leg 12 = 4x 
+ok   empty input message 
+ok   economic life 
+ok   no growth 
+ok   rul shown Estimated time left: 55 hours. This simulated feeder actually had 41 hours left.
+ok   rul too early 
+page errors []

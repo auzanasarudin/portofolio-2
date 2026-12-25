@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: .
+plugins: anyio-4.15.1
+collecting ... collected 39 items
+
+TESTS/test_p001.py::test_hand_calculation PASSED                         [  2%]
+TESTS/test_p001.py::test_oee_identity PASSED                             [  5%]
+TESTS/test_p001.py::test_no_production PASSED                            [  7%]
+TESTS/test_p001.py::test_empty PASSED                                    [ 10%]
+TESTS/test_p001.py::test_all_scrap PASSED                                [ 12%]
+TESTS/test_p001.py::test_performance_over_100_is_flagged PASSED          [ 15%]
+TESTS/test_p001.py::test_validator_catches[bad0] PASSED                  [ 17%]
+TESTS/test_p001.py::test_validator_catches[bad1] PASSED                  [ 20%]
+TESTS/test_p001.py::test_validator_catches[bad2] PASSED                  [ 23%]
+TESTS/test_p001.py::test_validator_catches[bad3] PASSED                  [ 25%]
+TESTS/test_p001.py::test_validator_catches_missing_stop PASSED           [ 28%]
+TESTS/test_p001.py::test_dataset_valid PASSED                            [ 30%]
+TESTS/test_p001.py::test_no_overlapping_stops PASSED                     [ 33%]
+TESTS/test_p001.py::test_dataset_reproducible PASSED                     [ 35%]
+TESTS/test_p001.py::test_sql_matches_python PASSED                       [ 38%]
+TESTS/test_p001.py::test_deterministic_unconstrained PASSED              [ 41%]
+TESTS/test_p001.py::test_deterministic_finishing_bound PASSED            [ 43%]
+TESTS/test_p001.py::test_availability_matches_theory PASSED              [ 46%]
+TESTS/test_p001.py::test_conservation PASSED                             [ 48%]
+TESTS/test_p001.py::test_zero_change_gives_zero_effect PASSED            [ 51%]
+TESTS/test_p001.py::test_naive_agrees_with_simulation_when_finishing_is_fast PASSED [ 53%]
+TESTS/test_p001.py::test_imr_nist_example PASSED                         [ 56%]
+TESTS/test_p001.py::test_dpmo_known_values PASSED                        [ 58%]
+TESTS/test_p001.py::test_capability_formula PASSED                       [ 61%]
+TESTS/test_p001.py::test_p_chart_finds_planted_cause_only PASSED         [ 64%]
+TESTS/test_p001.py::test_browser_engine_matches PASSED                   [ 66%]
+TESTS/test_p001.py::test_weibull_fit_recovers_known_parameters PASSED    [ 69%]
+TESTS/test_p001.py::test_run_to_failure_cost_is_failure_cost_over_mean_life PASSED [ 71%]
+TESTS/test_p001.py::test_scheduled_change_never_helps_random_failures PASSED [ 74%]
+TESTS/test_p001.py::test_scheduled_change_helps_wear_out PASSED          [ 76%]
+TESTS/test_p001.py::test_joint_cost_by_hand PASSED                       [ 79%]
+TESTS/test_p001.py::test_joint_cost_grows_with_the_square_of_the_leg PASSED [ 82%]
+TESTS/test_p001.py::test_lifecycle_one_year_and_no_discount_by_hand PASSED [ 84%]
+TESTS/test_p001.py::test_no_maintenance_growth_means_keep_it PASSED      [ 87%]
+TESTS/test_p001.py::test_rul_exact_on_a_clean_line PASSED                [ 89%]
+TESTS/test_p001.py::test_rul_refuses_without_evidence PASSED             [ 92%]
+TESTS/test_p001.py::test_prediction_beats_schedule_only_when_wear_warns PASSED [ 94%]
+TESTS/test_p001.py::test_training_and_test_units_differ PASSED           [ 97%]
+TESTS/test_p001.py::test_calculators_match_in_browser_engine PASSED      [100%]
+
+============================== 39 passed in 3.94s ==============================

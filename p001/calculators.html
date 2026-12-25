@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welding Calculators | Auzan Asarudin</title>
+<meta name="description" content="Three calculators for robotic welding: cost per joint, lifecycle cost of a robot cell, and predicting when a wire feeder needs service. Simulated example values you can replace.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><div class="w"><a class="logo" href="../index.html">auzan<i>_</i></a><nav><a href="index.html">Case study</a><a href="tool.html">Tool</a><a href="calculators.html" aria-current="page">Calculators</a></nav></div></div>
+<div class="sim"><div class="w">INDEPENDENT ENGINEERING STUDY · SIMULATED CASE. Starting values are assumptions. Replace them with your own.</div></div>
+<main class="w">
+<h1>Welding calculators</h1>
+<p class="lead">What one joint costs, how long to keep a robot cell, and when a wire feeder needs service.</p>
+
+<h2 id="joint">What does one joint cost?</h2>
+<p>For a fillet weld. Weld size comes from the drawing and the approved procedure. This page prices it and does not choose it.</p>
+<div class="card"><div class="flds" id="jF"></div><div id="jO"></div></div>
+
+<h2 id="life">How long should you keep a robot cell?</h2>
+<p>Purchase cost spreads over more years the longer you keep the cell, while maintenance grows. The lowest yearly cost marks the economic life.</p>
+<div class="card"><div class="flds" id="cF"></div><div id="cO"></div><div id="cC"></div></div>
+
+<h2 id="rul">When will the wire feeder need service?</h2>
+<p>A wear reading comes in every 4 arc hours. The tool draws a line through the last six and estimates the hours left before the failure level. Move the slider to see the estimate settle.</p>
+<div class="card">
+<div class="flds"><label class="fld">Simulated feeder<select id="uS"></select></label><label class="fld"><span>Arc hours so far: <b id="uV"></b></span><input type="range" id="uH" min="1" step="1"></label></div>
+<div id="uO"></div><div id="uC"></div>
+</div>
+<h3>Is prediction worth it?</h3>
+<p>Four policies were tuned on 40 simulated feeders and judged on 400 others.</p>
+<div class="tw"><table id="pT"><tr><th>Policy</th><th class="n">Wear gives warning, USD per arc hour</th><th class="n">Many sudden failures, USD per arc hour</th></tr></table></div>
+<p id="pN"></p>
+</main>
+<footer><div class="w">© 2026 Auzan Asarudin · Independent engineering study. Not for robot control or welding parameter changes.</div></footer>
+<script src="data.js"></script><script src="engine.js"></script><script src="chart.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = P001, D = P001_DATA, P = D.predictive, $ = function (i) { return document.getElementById(i); };
+  var num = function (v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }, usd = function (v, d) { return '$' + num(v, d); };
+  // key: [label, scale shown to the reader, minimum, maximum]
+  var J = { leg_mm: ['Weld leg (mm)', 1, .5, 50], length_mm: ['Weld length (mm)', 1, 1, 1e6], excess: ['Extra weld metal (%)', 100, 0, 200], deposition_kg_h: ['Deposition rate (kg per arc hour)', 1, .1, 50], arc_on: ['Arc-on share of time (%)', 100, 1, 100], labour_machine_per_h: ['Labour and machine (USD per hour)', 1, 0, 1e5], wire_per_kg: ['Wire (USD per kg)', 1, 0, 1e4], gas_l_min: ['Gas flow (litres per minute)', 1, 0, 100], gas_per_m3: ['Gas (USD per m³)', 1, 0, 1e4], arc_kw: ['Power while welding (kW)', 1, 0, 200], energy_per_kwh: ['Electricity (USD per kWh)', 1, 0, 100], kgco2_per_kwh: ['CO₂ factor (kg per kWh), use your grid', 1, 0, 5] };
+  var C = { price: ['Purchase price (USD)', 1, 1, 1e8], install: ['Installation (USD)', 1, 0, 1e8], operating: ['Running cost (USD per year)', 1, 0, 1e8], maintenance: ['Maintenance, first year (USD)', 1, 0, 1e8], growth: ['Maintenance growth (% per year)', 100, 0, 100], value_loss: ['Resale value lost (% per year)', 100, 0, 100], rate: ['Discount rate (%)', 100, 0, 50] };
+  function form(el, F, base, pre) { el.innerHTML = Object.keys(F).map(function (k) { return '<label class="fld">' + F[k][0] + '<input type="number" step="any" id="' + pre + k + '" min="' + F[k][2] + '" max="' + F[k][3] + '" value="' + +(base[k] * F[k][1]).toFixed(4) + '"></label>'; }).join(''); }
+  function readForm(F, base, pre) { var o = Object.assign({}, base), bad = null; Object.keys(F).forEach(function (k) { var x = $(pre + k), v = x.value === '' ? NaN : +x.value; if (!(v >= F[k][2] && v <= F[k][3])) bad = bad || F[k][0] + ': enter a number from ' + num(F[k][2], F[k][2] % 1 ? 1 : 0) + ' to ' + num(F[k][3]) + '.'; o[k] = v / F[k][1]; }); return { o: o, bad: bad }; }
+  function joint() {
+    var f = readForm(J, D.joint, 'j_'); if (f.bad) { $('jO').innerHTML = '<p class="note bad">' + f.bad + '</p>'; return; }
+    var r = E.joint(f.o), big = Object.assign({}, f.o, { leg_mm: f.o.leg_mm + 1 }), b = E.joint(big), m = Math.max.apply(0, Object.keys(r.cost).map(function (k) { return r.cost[k]; }));
+    $('jO').innerHTML = '<div class="tiles">' + [['Cost of this joint', usd(r.total, 2), usd(r.per_m, 2) + ' per metre'], ['Time', num(r.total_min, 1) + ' min', num(r.arc_min, 1) + ' min with the arc on'], ['Weld metal', num(r.weld_g, 0) + ' g', ''], ['Electricity', num(r.kwh, 2) + ' kWh', num(r.kgco2, 2) + ' kg CO₂ with your factor']].map(function (t) { return '<div class="tile"><span>' + t[0] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></div>'; }).join('') + '</div>' + Object.keys(r.cost).map(function (k) { return '<div class="br"><span>' + k + '</span><span class="t"><i style="width:' + (m ? r.cost[k] / m * 100 : 0) + '%"></i></span><span class="v">' + usd(r.cost[k], 2) + ' · ' + num(r.total ? r.cost[k] / r.total * 100 : 0) + '%</span></div>'; }).join('') + '<p class="note" style="margin-top:14px">Welding 1 mm larger than needed would cost ' + num(r.total ? (b.total / r.total - 1) * 100 : 0) + '% more per joint. Material, preparation, inspection and rework are not included.</p>';
+  }
+  function life() {
+    var f = readForm(C, D.cell, 'c_'); if (f.bad) { $('cO').innerHTML = '<p class="note bad">' + f.bad + '</p>'; $('cC').innerHTML = ''; return; }
+    var r = E.lifecycle(f.o), n = r.economic_life, near = r.eac.map(function (v, i) { return v <= r.lowest * 1.03 ? i + 1 : 0; }).filter(Boolean);
+    $('cO').innerHTML = '<p class="note">' + (n === f.o.years ? 'Yearly cost is still falling at year ' + n + '. Maintenance growth alone gives no reason to replace the cell earlier.' : 'Lowest yearly cost: ' + usd(r.lowest) + ' when kept ' + n + ' years. Any age from ' + near[0] + ' to ' + near[near.length - 1] + ' years is within 3% of that, so the exact year matters little.') + '</p>';
+    lineChart($('cC'), { x: r.eac.map(function (v, i) { return i + 1; }), y: r.eac, dots: 1, flag: r.eac.map(function () { return false; }), min: 0, max: Math.ceil(r.eac[0] / 20000) * 20000 || 1, fmt: function (v) { return '$' + num(v / 1000) + 'k'; }, tip: function (i) { return 'Keep ' + (i + 1) + ' years: ' + usd(r.eac[i]) + ' per year'; }, label: 'Yearly cost against years kept, lowest at ' + n + ' years' });
+  }
+  function unit() {
+    var u = P.examples[+$('uS').value], n = u.readings.length, k = Math.min(+$('uH').value, n), y = u.readings.slice(0, k), r = E.rul(y, P.step_h, P.limit, P.window), now = k * P.step_h, real = u.life - now;
+    $('uV').textContent = num(now); $('uH').max = n;
+    $('uO').innerHTML = '<p class="note">' + (y.length < P.window ? 'Not enough readings yet. The estimate starts after ' + P.window * P.step_h + ' arc hours.' : r === null ? 'No upward trend in the last six readings, so there is no estimate.' : 'Estimated time left: <b>' + num(r) + ' hours</b>. This simulated feeder actually had ' + num(real) + ' hours left.') + '</p>';
+    var tot = n + 1, a = [], line = [], slope = r ? (P.limit - y.slice(-P.window).reduce(function (s, v) { return s + v; }, 0) / P.window) / (r + (P.window - 1) * P.step_h / 2) : null;
+    for (var i = 0; i < tot; i++) { a.push(i < k ? y[i] : null); line.push(r && i >= k - 1 ? Math.min(P.limit, P.limit - slope * Math.max(0, r - (i + 1 - k) * P.step_h)) : null); }
+    lineChart($('uC'), { x: a.map(function (v, i) { return (i + 1) * P.step_h; }), y: a, ctx: [a.map(function () { return P.limit; }), line], min: 0, max: 120, fmt: function (v) { return num(v); }, tip: function (i) { return a[i] === null ? 'Hour ' + (i + 1) * P.step_h + ': no reading yet' : 'Hour ' + (i + 1) * P.step_h + ': wear reading ' + num(a[i], 1); }, label: 'Wear reading against arc hours, with the failure level at 100 and the projected line' });
+  }
+  form($('jF'), J, D.joint, 'j_'); form($('cF'), C, D.cell, 'c_'); $('jF').oninput = joint; $('cF').oninput = life;
+  $('uS').innerHTML = P.examples.map(function (u, i) { return '<option value="' + i + '">Feeder ' + (i + 1) + '</option>'; }).join('');
+  $('uS').onchange = function () { $('uH').max = P.examples[+this.value].readings.length; $('uH').value = Math.round($('uH').max * .6); unit(); }; $('uH').oninput = unit;
+  var N = { none: 'Wait for failure', age: 'Service at a fixed age', limit: 'Service when the reading passes a limit', trend: 'Service when the trend predicts failure soon' }, g = P.gradual.policies, s = P.sudden.policies;
+  $('pT').insertAdjacentHTML('beforeend', g.map(function (p, i) { return '<tr><td>' + N[p.policy] + '</td><td class="n">' + usd(p.test_cost_per_h, 2) + '</td><td class="n">' + usd(s[i].test_cost_per_h, 2) + '</td></tr>'; }).join(''));
+  $('pN').textContent = 'Watching the wear beats a fixed schedule when wear gives warning. The plain limit was still cheaper than the trend prediction here, so start with the limit. When many failures are sudden, watching the signal saves only about ' + num((1 - s[3].test_cost_per_h / s[1].test_cost_per_h) * 100) + '% against a fixed schedule.';
+  joint(); life(); $('uS').onchange(); var w = innerWidth; addEventListener('resize', function () { if (innerWidth !== w) { w = innerWidth; life(); unit(); } });
+})();
+</script>
+</body>
+</html>

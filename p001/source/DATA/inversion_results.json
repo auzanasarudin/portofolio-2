@@ -1,0 +1,88 @@
+{
+ "cases": [
+  {
+   "case": "Base case, new random seeds",
+   "o1_parts": 29.925,
+   "o1_ci": 5.020738423955071,
+   "o4_parts": 115.75,
+   "o4_ci": 12.72338179896538,
+   "o1_net": 2268.750000000001,
+   "o4_net": 14975.208333333336,
+   "o4_better": true
+  },
+  {
+   "case": "Buffer 4 parts",
+   "o1_parts": 42.525,
+   "o1_ci": 4.569144246645168,
+   "o4_parts": 149.35,
+   "o4_ci": 8.18917860380784,
+   "o1_net": 4905.0,
+   "o4_net": 21504.583333333336,
+   "o4_better": true
+  },
+  {
+   "case": "Buffer 40 parts",
+   "o1_parts": 15.7,
+   "o1_ci": 5.757194406510777,
+   "o4_parts": 85.625,
+   "o4_ci": 15.510008481113566,
+   "o1_net": -762.9166666666665,
+   "o4_net": 8946.041666666668,
+   "o4_better": true
+  },
+  {
+   "case": "Stop durations twice as variable",
+   "o1_parts": 37.15,
+   "o1_ci": 6.581450018116185,
+   "o4_parts": 144.025,
+   "o4_ci": 13.792831266495273,
+   "o1_net": 3713.333333333334,
+   "o4_net": 20608.958333333332,
+   "o4_better": true
+  },
+  {
+   "case": "Finishing breaks down twice as often",
+   "o1_parts": 13.1,
+   "o1_ci": 4.014625598375047,
+   "o4_parts": 245.275,
+   "o4_ci": 15.358613536909438,
+   "o1_net": -1340.833333333333,
+   "o4_net": 41995.208333333336,
+   "o4_better": true
+  },
+  {
+   "case": "Finishing almost never breaks down",
+   "o1_parts": 74.575,
+   "o1_ci": 5.733307294457212,
+   "o4_parts": 16.225,
+   "o4_ci": 4.02942380462662,
+   "o1_net": 11558.958333333336,
+   "o4_net": -5661.666666666666,
+   "o4_better": false
+  },
+  {
+   "case": "Finishing 10% faster than assumed",
+   "o1_parts": 86.25,
+   "o1_ci": 5.406365660004832,
+   "o4_parts": 30.35,
+   "o4_ci": 5.329046895943652,
+   "o1_net": 13804.375000000004,
+   "o4_net": -2650.208333333333,
+   "o4_better": false
+  },
+  {
+   "case": "Finishing 20% faster than assumed",
+   "o1_parts": 94.1,
+   "o1_ci": 5.549108752093809,
+   "o4_parts": 8.875,
+   "o4_ci": 2.923708807755669,
+   "o1_net": 15459.166666666668,
+   "o4_net": -7123.541666666666,
+   "o4_better": false
+  }
+ ],
+ "o4_break_even_extra_recurring": 12706.458333333336,
+ "month_to_month_sd_parts": 40.8808785516625,
+ "o1_true_gain": 30.325,
+ "o1_share_of_months_with_no_gain": 0.015
+}

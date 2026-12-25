@@ -1,0 +1,31 @@
+{
+  "label": "SIMULATED - synthetic cell, invented parameters. Not data from any company.",
+  "seed": 2027,
+  "horizon": {"days": 30, "shifts": 2, "shift_min": 480, "planned_break_min": 30, "start_date": "2027-01-04", "annual_production_days": 250},
+  "cells": {
+    "A": {"part": "Bracket frame", "ideal_cycle_min": 10.0, "ideal_arc_min": 6.0, "speed_loss_mean": 0.08, "microstop_per_cycle": 0.5, "microstop_mean_min": 0.8, "p_scrap": 0.010, "p_rework": 0.040},
+    "B": {"part": "Side member", "ideal_cycle_min": 14.0, "ideal_arc_min": 8.5, "speed_loss_mean": 0.10, "microstop_per_cycle": 0.6, "microstop_mean_min": 0.8, "p_scrap": 0.012, "p_rework": 0.050}
+  },
+  "assignable_cause": {"cell": "B", "from_day": 19, "to_day": 23, "p_rework": 0.20, "leg_shift_mm": -0.55, "note": "Planted on purpose so the control chart has something real to find."},
+  "stops": {
+    "Waiting for parts / crane": {"mtbf_run_min": 200, "mean_min": 18, "cv": 0.8},
+    "Fit-up / fixture": {"mtbf_run_min": 300, "mean_min": 20, "cv": 0.7},
+    "Changeover": {"mtbf_run_min": 450, "mean_min": 25, "cv": 0.3},
+    "Wire feed / contact tip": {"mtbf_run_min": 240, "mean_min": 12, "cv": 0.6},
+    "Robot alarm / collision": {"mtbf_run_min": 900, "mean_min": 45, "cv": 1.0},
+    "Program touch-up": {"mtbf_run_min": 600, "mean_min": 25, "cv": 0.6},
+    "Wire / gas change": {"mtbf_run_min": 480, "mean_min": 10, "cv": 0.3}
+  },
+  "finishing": {"buffer_capacity": 12, "initial_buffer": 4, "cycle_min": {"A": 8.0, "B": 9.5}, "cycle_cv": 0.10, "mtbf_run_min": 500, "mean_down_min": 40, "down_cv": 0.8},
+  "utilities": {"arc_power_kw": 9.0, "idle_power_kw": 1.2, "wire_kg_per_arc_min": 0.075, "gas_m3_per_arc_min": 0.018},
+  "cost_usd": {"labour_per_h": 9.0, "machine_per_h": 14.0, "wire_per_kg": 2.2, "gas_per_m3": 4.0, "energy_per_kwh": 0.075, "tip_per_event": 1.5, "repair_per_alarm_event": 35.0, "rework_per_part": 6.0, "scrap_per_part": 45.0},
+  "contribution_margin_usd": {"A": 22.0, "B": 31.0},
+  "grid_kgco2_per_kwh": 0.80,
+  "leg_size": {"nominal_mm": 6.8, "sd_mm": 0.30, "lsl": 6.0, "usl": 8.0, "n": 5},
+  "options": {
+    "O1": {"name": "Kitting cart for part supply", "target": "Waiting for parts / crane", "reduction": 0.5, "one_off_usd": 6000, "recurring_usd_per_year": 4800},
+    "O2": {"name": "Fixture locating upgrade", "target": "Fit-up / fixture", "reduction": 0.5, "one_off_usd": 18000, "recurring_usd_per_year": 1000},
+    "O3": {"name": "Low-friction liner and tip upgrade", "target": "Wire feed / contact tip", "reduction": 0.6, "one_off_usd": 1500, "recurring_usd_per_year": 2400},
+    "O4": {"name": "Finishing cycle time -20%", "target": "FINISHING", "reduction": 0.2, "one_off_usd": 12000, "recurring_usd_per_year": 9000}
+  }
+}

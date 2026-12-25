@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welding Cell Performance Tool | Auzan Asarudin</title>
+<meta name="description" content="Browser tool for robotic welding cells: OEE, downtime Pareto, cost per part, control chart, and a check on whether an improvement reaches the customer. Runs on simulated data or your own CSV.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><div class="w"><a class="logo" href="../index.html">auzan<i>_</i></a><nav><a href="index.html">Case study</a><a href="tool.html" aria-current="page">Tool</a><a href="calculators.html">Calculators</a></nav></div></div>
+<div class="sim"><div class="w" id="src"></div></div>
+<main class="w">
+<h1>Welding cell performance tool</h1>
+<p class="lead">See where a robotic welding cell loses time and money, then check whether fixing a loss would really ship more parts.</p>
+
+<div class="ctl" id="filters">
+<label>Cell<select id="fCell"></select></label>
+<label>Shift<select id="fShift"></select></label>
+<label>From day<input type="number" id="fFrom" min="1"></label>
+<label>To day<input type="number" id="fTo" min="1"></label>
+<button class="btn o" id="export" style="margin:0">Export summary</button>
+</div>
+<div id="msg" role="status"></div>
+<div class="tiles" id="tiles"></div>
+
+<div class="g2">
+<div class="card"><h3>Stopped time by cause</h3><p class="sm mu">Hours lost. The largest bar is not always the best thing to fix.</p><div id="pareto"></div></div>
+<div class="card"><h3>Cost of running the cells</h3><p class="sm mu" id="costnote"></p><div id="cost"></div></div>
+</div>
+<div class="g2" style="margin-top:16px">
+<div class="card"><h3>OEE by day</h3><p class="sm mu">Weighted by time, not an average of shift percentages.</p><div id="oee"></div></div>
+<div class="card"><h3>Parts not right first time, by day</h3><p class="sm mu" id="pnote"></p><div id="pc"></div></div>
+</div>
+
+<h2 id="improve">What is an improvement worth?</h2>
+<p>A stop you remove only earns money if the next station can take the extra parts and a customer wants them. This section always uses both cells and the full date range.</p>
+<div class="card">
+<div class="flds">
+<label class="fld">Stop to reduce<select id="sCat"></select></label>
+<label class="fld"><span>Reduction: <b id="sRedV"></b></span><input type="range" id="sRed" min="5" max="100" step="5" value="50"></label>
+<label class="fld">Next station can take (parts per hour)<input type="number" id="sCap" min="0" step="any" placeholder="unknown"></label>
+<label class="fld">Customer demand (parts per hour)<input type="number" id="sDem" min="0" step="any" placeholder="no limit"></label>
+<label class="fld">Margin per part (USD)<input type="number" id="sMar" min="0" step="1"></label>
+<label class="fld">One-off cost (USD)<input type="number" id="sOne" min="0" step="100" value="6000"></label>
+<label class="fld">Running cost (USD per year)<input type="number" id="sRec" min="0" step="100" value="4800"></label>
+<label class="fld">Production days per year<input type="number" id="sDays" min="1" step="1" value="250"></label>
+</div>
+<div id="sOut"></div>
+</div>
+
+<h2 id="tips">When should a contact tip be changed?</h2>
+<p>Scheduled changes pay off only when tips wear out with use. If failures are random, changing early wastes tips. The wear pattern number tells the two apart: 1 means random, above 1 means wear-out.</p>
+<div class="card">
+<div class="flds">
+<label class="fld">Wear pattern (Weibull shape)<input type="number" id="tB" min="0.5" max="8" step="0.1" value="3"></label>
+<label class="fld">Characteristic life (arc hours)<input type="number" id="tE" min="0.5" step="0.5" value="9.5"></label>
+<label class="fld">Planned change cost (USD)<input type="number" id="tP" min="0.1" step="0.5" value="6"></label>
+<label class="fld">Failure cost (USD)<input type="number" id="tF" min="0.1" step="1" value="34"></label>
+</div>
+<div id="tOut"></div><div id="tChart"></div>
+</div>
+
+<h2 id="own">Use your own data</h2>
+<p>Pick two CSV files with the same columns as the samples. They are read in this browser tab and are not uploaded anywhere.</p>
+<div class="ctl">
+<label>Shift log (CSV)<input type="file" id="uShift" accept=".csv"></label>
+<label>Stop log (CSV)<input type="file" id="uStop" accept=".csv"></label>
+<button class="btn" id="load" style="margin:0">Load my data</button>
+<button class="btn o" id="reset" style="margin:0">Back to sample data</button>
+</div>
+<div id="umsg" role="status"></div>
+<p class="sm">Samples: <a href="data/shift_log.csv" download>shift_log.csv</a>, <a href="data/stop_log.csv" download>stop_log.csv</a>, <a href="data/finishing_log.csv" download>finishing_log.csv</a>. In the stop log, set <code>continued</code> to 1 when a stop carries over from the previous shift, otherwise 0.</p>
+
+<h2>Assumptions and definitions</h2>
+<details><summary>Cost rates (edit to match your plant)</summary><div class="flds" id="rates"></div></details>
+<details><summary>Formulas</summary><div class="tw"><table>
+<tr><th>Measure</th><th>Formula</th><th>Unit</th></tr>
+<tr><td>Availability</td><td>run time ÷ planned production time</td><td>%</td></tr>
+<tr><td>Performance</td><td>Σ(ideal cycle time × total parts) ÷ run time</td><td>%</td></tr>
+<tr><td>Quality</td><td>first-pass good ÷ total parts (rework counts as not good)</td><td>%</td></tr>
+<tr><td>OEE</td><td>availability × performance × quality</td><td>%</td></tr>
+<tr><td>Arc-on ratio</td><td>arc-on time ÷ run time. This is not OEE.</td><td>%</td></tr>
+<tr><td>Good parts per hour</td><td>first-pass good ÷ planned production hours</td><td>parts/h</td></tr>
+<tr><td>Cost per accepted part</td><td>labour, machine, consumables, energy, repair, rework and scrap ÷ (good + reworked parts). Base material is left out.</td><td>USD</td></tr>
+</table></div><p class="sm mu">Breaks are outside planned production time. Stops too short to be logged show up as lower performance. Time blocked by the next station counts as downtime and is also reported on its own.</p></details>
+</main>
+<footer><div class="w">© 2026 Auzan Asarudin · Independent engineering study. Not for robot control or welding parameter changes.</div></footer>
+<script src="engine.js"></script><script src="chart.js"></script><script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = P001, D = P001_DATA, C = D.config, $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var pct = function (v, d) { return v === null ? 'n/a' : (v * 100).toFixed(d === undefined ? 1 : d) + '%'; };
+  var num = function (v, d) { return v === null || !isFinite(v) ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var usd = function (v, d) { return v === null ? 'n/a' : (v < 0 ? '−$' : '$') + num(Math.abs(v), d); };
+  var sample = { S: E.parseCSV(D.shift_log), T: E.parseCSV(D.stop_log), F: E.parseCSV(D.finishing_log) };
+  var S, T, own = false, cost = Object.assign({}, C.cost_usd), last;
+  var RATE = { labour_per_h: 'Labour, USD per hour', machine_per_h: 'Machine, USD per hour', wire_per_kg: 'Wire, USD per kg', gas_per_m3: 'Gas, USD per m³', energy_per_kwh: 'Energy, USD per kWh', tip_per_event: 'Contact tip, USD each', repair_per_alarm_event: 'Repair, USD per alarm', rework_per_part: 'Rework, USD per part', scrap_per_part: 'Scrap, USD per part' };
+  $('rates').innerHTML = Object.keys(RATE).map(function (k) { return '<label class="fld">' + RATE[k] + '<input type="number" min="0" step="any" data-k="' + k + '" value="' + cost[k] + '"></label>'; }).join('');
+  var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(); };
+  function bars(rows, fmt) { var m = Math.max.apply(0, rows.map(function (r) { return r.v; }).concat(1e-9)); return rows.map(function (r) { return '<div class="br"><span>' + esc(r.k) + '</span><span class="t"><i style="width:' + r.v / m * 100 + '%"></i></span><span class="v">' + fmt(r) + '</span></div>'; }).join(''); }
+  function setup(s, t, f, mine) {
+    S = s; T = t; own = mine;
+    var cells = uniq(S.map(function (r) { return r.cell; })), sh = uniq(S.map(function (r) { return r.shift; })), days = S.map(function (r) { return r.day; });
+    $('fCell').innerHTML = '<option value="">All</option>' + cells.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    $('fShift').innerHTML = '<option value="">All</option>' + sh.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+    $('fFrom').value = Math.min.apply(0, days); $('fTo').value = Math.max.apply(0, days);
+    $('sCat').innerHTML = E.pareto(T).filter(function (p) { return p.category.indexOf('Blocked') !== 0; }).map(function (p) { return '<option>' + esc(p.category) + '</option>'; }).join('');
+    var cap = f ? E.finishingCapacity(f) : null; $('sCap').value = cap ? (cap * 60).toFixed(3) : '';
+    var acc = 0, mar = 0; S.forEach(function (r) { var m = C.contribution_margin_usd[r.cell]; if (m) { mar += m * (r.total_count - r.scrap); acc += r.total_count - r.scrap; } });
+    $('sMar').value = !own && acc ? (mar / acc).toFixed(1) : 25;
+    $('src').textContent = own ? 'YOUR DATA. Read in this tab only. Cost rates and margin are still sample assumptions until you edit them.' : 'INDEPENDENT ENGINEERING STUDY · SIMULATED CASE. Two invented welding cells, 30 production days. Not data from any company.';
+    draw();
+  }
+  function draw() {
+    var c = $('fCell').value, h = $('fShift').value, a = +$('fFrom').value, b = +$('fTo').value;
+    var f = function (r) { return (!c || r.cell === c) && (!h || String(r.shift) === h) && r.day >= a && r.day <= b; };
+    var s = S.filter(f), t = T.filter(f), k = E.kpis(s, t, cost); last = { k: k, p: E.pareto(t), from: a, to: b, cell: c || 'All', shift: h || 'All' };
+    $('msg').innerHTML = !s.length ? '<p class="note bad">No shifts match these filters. Widen the day range.</p>' : k.warnings.map(function (w) { return '<p class="note bad">' + w + '</p>'; }).join('');
+    var tl = [['OEE', pct(k.oee), 'without blocked time: ' + pct(k.oee_excl_blocking)], ['Availability', pct(k.availability), num(k.run_h) + ' of ' + num(k.planned_h) + ' planned hours'], ['Performance', pct(k.performance), 'speed against ideal cycle'], ['Quality', pct(k.quality), num(k.rework) + ' reworked, ' + num(k.scrap) + ' scrapped'],
+      ['Arc-on ratio', pct(k.arc_on_ratio), pct(k.arc_on_of_planned) + ' of planned time'], ['Good parts per hour', num(k.good_per_planned_h, 2), num(k.first_pass_good) + ' right first time'], ['Cost per accepted part', usd(k.cost_per_accepted, 2), 'base material not included'], ['Energy per accepted part', k.kwh_per_accepted === null ? 'n/a' : num(k.kwh_per_accepted, 2) + ' kWh', k.kwh_per_accepted === null ? '' : num(k.kwh_per_accepted * C.grid_kgco2_per_kwh, 2) + ' kg CO₂ at an assumed ' + C.grid_kgco2_per_kwh + ' kg/kWh']];
+    $('tiles').innerHTML = tl.map(function (x) { return '<div class="tile"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
+    $('pareto').innerHTML = bars(last.p.map(function (p) { return { k: p.category, v: p.hours, n: p.events, s: p.share }; }), function (r) { return num(r.v, 1) + ' h · ' + pct(r.s, 0); }) || '<p class="mu">No stops in this range.</p>';
+    $('costnote').textContent = usd(k.cost_total) + ' in total for the period shown.';
+    $('cost').innerHTML = bars(Object.keys(k.cost_breakdown).map(function (x) { return { k: x, v: k.cost_breakdown[x] }; }).sort(function (x, y) { return y.v - x.v; }), function (r) { return usd(r.v) + ' · ' + pct(k.cost_total ? r.v / k.cost_total : null, 0); });
+    var days = uniq(s.map(function (r) { return +r.day; })).sort(function (x, y) { return x - y; });
+    if (!days.length) { $('oee').innerHTML = $('pc').innerHTML = ''; $('pnote').textContent = ''; return; }
+    var per = days.map(function (d) { return s.filter(function (r) { return r.day === d; }); });
+    var o = per.map(function (r) { return E.kpis(r, [], cost).oee; });
+    lineChart($('oee'), { x: days, y: o, min: 0, max: 1, fmt: function (v) { return pct(v, 0); }, tip: function (i) { return 'Day ' + days[i] + ': ' + pct(o[i]); }, label: 'OEE by day, from ' + pct(Math.min.apply(0, o)) + ' to ' + pct(Math.max.apply(0, o)) });
+    var base = Math.min(15, days.length), pc = E.pChart(per.map(function (r) { return E.sum(r, 'rework') + E.sum(r, 'scrap'); }), per.map(function (r) { return E.sum(r, 'total_count'); }), base), P = pc.points, bad = days.filter(function (d, i) { return P[i].signal; });
+    $('pnote').textContent = (bad.length ? 'Outside the limits on day ' + bad.join(', ') + '. Look for a specific cause.' : 'All days inside the limits.') + ' Limits come from the first ' + base + ' days shown. Dashed lines: average and upper limit.';
+    if (!c) { var hid = uniq(s.map(function (r) { return r.cell; })).map(function (cc) { var q = days.map(function (d) { return s.filter(function (r) { return r.day === d && r.cell === cc; }); }); var z = E.pChart(q.map(function (r) { return E.sum(r, 'rework') + E.sum(r, 'scrap'); }), q.map(function (r) { return E.sum(r, 'total_count'); }), base).points; var dd = days.filter(function (d, i) { return z[i].signal; }); return dd.length ? 'Cell ' + cc + ' on its own is outside its limits on day ' + dd.join(', ') + '. Mixing cells hides this, so filter by cell.' : ''; }).filter(Boolean); if (hid.length) $('pnote').textContent = hid.join(' ') + ' Dashed lines: average and upper limit.'; }
+    lineChart($('pc'), { x: days, y: P.map(function (p) { return p.p; }), ctx: [P.map(function (p) { return p.ucl; }), P.map(function () { return pc.pbar; })], flag: P.map(function (p) { return p.signal; }), min: 0, max: Math.max(.12, Math.ceil(Math.max.apply(0, P.map(function (p) { return Math.max(p.p || 0, p.ucl); })) * 25) / 25), fmt: function (v) { return pct(v, 0); }, tip: function (i) { return 'Day ' + days[i] + ': ' + pct(P[i].p) + ' of ' + P[i].n + ' (limit ' + pct(P[i].ucl) + ')'; }, label: 'Share of parts reworked or scrapped by day. ' + $('pnote').textContent });
+  }
+  function scen() {
+    var red = +$('sRed').value / 100, cat = $('sCat').value, cap = parseFloat($('sCap').value), dem = parseFloat($('sDem').value);
+    $('sRedV').textContent = pct(red, 0);
+    var lim = [cap, dem].filter(function (v) { return v >= 0; }), m = lim.length ? Math.min.apply(0, lim) / 60 : null;
+    var e = E.estimate(S, T, { target: cat, reduction: red }, m), nd = uniq(S.map(function (r) { return r.day; })).length, yr = (+$('sDays').value || 0) / nd, mar = +$('sMar').value || 0, one = +$('sOne').value || 0, rec = +$('sRec').value || 0;
+    var eco = function (p) { var n = p * yr * mar - rec; return [num(p), usd(n), n > 0 ? num(one / n * 12, 1) + ' months' : 'never']; };
+    var A = eco(e.naive), B = m === null ? ['unknown', 'unknown', 'unknown'] : eco(e.capped), ratio = e.downstream_capacity / e.cells_potential, v, bad = 1;
+    if (m === null) v = '<b>This is only an upper bound.</b> Enter what the next station can take to see how much of the gain would ship.';
+    else if (ratio < .9) v = '<b>The limit is after the cells.</b> They could already make ' + num(e.cells_potential) + ' parts in this period, but only ' + num(e.downstream_capacity) + ' can move on. Work on that limit first.';
+    else if (ratio < 1.1) v = '<b>Too close to call with arithmetic.</b> The cells and the next station are within 10% of each other, so random stops on both sides decide the result.' + (own ? ' A simulation or a pilot is needed.' : ' In the simulation of this case, halving "Waiting for parts / crane" gave ' + num(D.scenario.options[0].des.parts) + ' extra parts in 30 days: well below the first line of the table and above the second.');
+    else { v = '<b>The cells are the limit.</b> Most of the gain should reach the customer.'; bad = 0; }
+    $('sOut').innerHTML = '<p class="note' + (bad ? ' bad' : '') + '">' + v + '</p><div class="tw"><table><tr><th></th><th class="n">Extra parts in ' + nd + ' days</th><th class="n">Net gain per year</th><th class="n">Payback</th></tr><tr><td>If every recovered minute became parts</td><td class="n">' + A.join('</td><td class="n">') + '</td></tr><tr><td>After the downstream and demand limit</td><td class="n">' + B.join('</td><td class="n">') + '</td></tr></table></div><p class="sm mu">Recovers ' + num(e.saved_h, 1) + ' hours of stopped time. Planning estimate, not a forecast.</p>';
+  }
+  function tips() {
+    var b = +$('tB').value, n = +$('tE').value, p = +$('tP').value, f = +$('tF').value;
+    if (!(b > 0 && n > 0 && p > 0 && f > 0)) { $('tOut').innerHTML = '<p class="note bad">All four values must be above zero.</p>'; $('tChart').innerHTML = ''; return; }
+    var x = [], y = [], i; for (i = 2; i <= 50; i++) { x.push(n * i / 20); y.push(E.tipCostRate(n * i / 20, b, n, p, f)); }
+    var m = y.indexOf(Math.min.apply(0, y)), rtf = E.tipCostRate(n * 12, b, n, p, f), gain = 1 - y[m] / rtf;
+    $('tOut').innerHTML = gain < .02 ? '<p class="note bad"><b>Do not schedule changes.</b> With these numbers, running each tip until it fails costs the least (' + usd(rtf, 2) + ' per arc hour).</p>' : '<p class="note"><b>Change at about ' + num(x[m], 1) + ' arc hours.</b> Expected cost is ' + usd(y[m], 2) + ' per arc hour, against ' + usd(rtf, 2) + ' when running to failure (' + pct(gain, 0) + ' less).</p>';
+    lineChart($('tChart'), { x: x.map(function (v) { return v.toFixed(1); }), y: y, min: 0, max: 4 * Math.ceil(Math.max.apply(0, y) * 1.05 / 4), fmt: function (v) { return '$' + v.toFixed(1); }, tip: function (i) { return 'Change at ' + x[i].toFixed(1) + ' h: ' + usd(y[i], 2) + ' per arc hour'; }, label: 'Cost per arc hour against change interval', h: 220 });
+    $('tChart').insertAdjacentHTML('beforeend', '<p class="sm mu" style="margin:4px 0 0">Horizontal: change interval in arc hours. Vertical: expected cost per arc hour.</p>');
+  }
+  function all() { draw(); scen(); tips(); }
+  $('filters').addEventListener('input', draw);
+  document.querySelectorAll('#sCat,#sRed,#sCap,#sDem,#sMar,#sOne,#sRec,#sDays').forEach(function (e) { e.addEventListener('input', scen); });
+  document.querySelectorAll('#tB,#tE,#tP,#tF').forEach(function (e) { e.addEventListener('input', tips); });
+  $('rates').addEventListener('input', function (e) { cost[e.target.dataset.k] = Math.max(0, +e.target.value || 0); draw(); });
+  $('export').onclick = function () {
+    var k = last.k, q = function (v) { return '"' + String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"'; }, r = [['Data', own ? 'User data' : 'SIMULATED sample'], ['Cell', last.cell], ['Shift', last.shift], ['Days', last.from + ' to ' + last.to]];
+    [['Availability', k.availability], ['Performance', k.performance], ['Quality', k.quality], ['OEE', k.oee], ['Arc-on ratio', k.arc_on_ratio], ['Good parts per planned hour', k.good_per_planned_h], ['Cost per accepted part (USD)', k.cost_per_accepted], ['kWh per accepted part', k.kwh_per_accepted]].forEach(function (x) { r.push([x[0], x[1] === null ? 'n/a' : x[1].toFixed(4)]); });
+    last.p.forEach(function (p) { r.push(['Stop hours: ' + p.category, p.hours.toFixed(2)]); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.map(function (x) { return x.map(q).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = 'welding-cell-summary.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  $('load').onclick = function () {
+    var a = $('uShift').files[0], b = $('uStop').files[0], m = $('umsg');
+    var err = function (e) { m.innerHTML = '<div class="note bad"><b>Not loaded.</b> Fix these and try again:<ul>' + e.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (e.length > 8 ? 'And ' + (e.length - 8) + ' more.' : '') + '</div>'; };
+    if (!a || !b) return err(['Choose both the shift log and the stop log.']);
+    Promise.all([a.text(), b.text()]).then(function (x) {
+      var s = E.parseCSV(x[0]), t = E.parseCSV(x[1]), e = E.columns(s, 'shift').concat(E.columns(t, 'stop'));
+      if (!e.length) e = E.validate(s, t);
+      if (e.length) return err(e);
+      setup(s, t, null, true); all(); m.innerHTML = '<p class="note">Loaded ' + s.length + ' shifts and ' + t.length + ' stops. Scroll up to see your results.</p>';
+    }).catch(function () { err(['The files could not be read as CSV.']); });
+  };
+  $('reset').onclick = function () { setup(sample.S, sample.T, sample.F, false); all(); $('umsg').innerHTML = ''; };
+  setup(sample.S, sample.T, sample.F, false); all();
+  var w = innerWidth, tm; addEventListener('resize', function () { if (innerWidth === w) return; w = innerWidth; clearTimeout(tm); tm = setTimeout(all, 150); });
+})();
+</script>
+</body>
+</html>

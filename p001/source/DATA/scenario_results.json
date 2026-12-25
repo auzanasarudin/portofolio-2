@@ -1,0 +1,250 @@
+{
+ "label": "SIMULATED - synthetic cell, invented parameters. Not data from any company.",
+ "replications": 40,
+ "options": [
+  {
+   "keys": [
+    "O1"
+   ],
+   "name": "Kitting cart for part supply",
+   "des": {
+    "parts": 31.225,
+    "parts_ci": 4.596906623060536,
+    "margin_usd": 865.15,
+    "margin_ci": 109.71661772660202,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 7209.583333333334,
+    "net_per_year": 2409.583333333334,
+    "net_ci": 914.3051477216836,
+    "first_year": -3590.416666666666,
+    "payback_months": 29.880684765692543
+   },
+   "estimate": {
+    "naive": 101.15405183333334,
+    "capped": 11.719965114254592,
+    "margin_per_part": 25.807815275310833,
+    "cells_potential": 2909.806123764808,
+    "finishing_capacity": 2921.5260888790626
+   },
+   "naive_economics": {
+    "gross_per_year": 21754.709033865704,
+    "net_per_year": 16954.709033865704,
+    "net_ci": 0.0,
+    "first_year": 10954.709033865704,
+    "payback_months": 4.246607821826116
+   }
+  },
+  {
+   "keys": [
+    "O2"
+   ],
+   "name": "Fixture locating upgrade",
+   "des": {
+    "parts": 24.825,
+    "parts_ci": 4.086572665526089,
+    "margin_usd": 687.45,
+    "margin_ci": 102.25818615761565,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 5728.750000000001,
+    "net_per_year": 4728.750000000001,
+    "net_ci": 852.1515513134639,
+    "first_year": -13271.25,
+    "payback_months": 45.67803330689928
+   },
+   "estimate": {
+    "naive": 66.07831438888888,
+    "capped": 11.719965114254592,
+    "margin_per_part": 25.807815275310833,
+    "cells_potential": 2909.806123764808,
+    "finishing_capacity": 2921.5260888790626
+   },
+   "naive_economics": {
+    "gross_per_year": 14211.141095436318,
+    "net_per_year": 13211.141095436318,
+    "net_ci": 0.0,
+    "first_year": -4788.858904563682,
+    "payback_months": 16.349836735497092
+   }
+  },
+  {
+   "keys": [
+    "O3"
+   ],
+   "name": "Low-friction liner and tip upgrade",
+   "des": {
+    "parts": 20.225,
+    "parts_ci": 3.34731896599535,
+    "margin_usd": 579.05,
+    "margin_ci": 85.45610108753358,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 4825.416666666667,
+    "net_per_year": 2425.416666666667,
+    "net_ci": 712.1341757294466,
+    "first_year": 925.416666666667,
+    "payback_months": 7.421405256828722
+   },
+   "estimate": {
+    "naive": 58.66945186666666,
+    "capped": 11.719965114254592,
+    "margin_per_part": 25.807815275310833,
+    "cells_potential": 2909.806123764808,
+    "finishing_capacity": 2921.5260888790626
+   },
+   "naive_economics": {
+    "gross_per_year": 12617.753133988948,
+    "net_per_year": 10217.753133988948,
+    "net_ci": 0.0,
+    "first_year": 8717.753133988948,
+    "payback_months": 1.7616397425108774
+   }
+  },
+  {
+   "keys": [
+    "O4"
+   ],
+   "name": "Finishing cycle time -20%",
+   "des": {
+    "parts": 113.35,
+    "parts_ci": 8.90436774198771,
+    "margin_usd": 2824.675,
+    "margin_ci": 222.18369128256498,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 23538.958333333336,
+    "net_per_year": 14538.958333333336,
+    "net_ci": 1851.5307606880417,
+    "first_year": 2538.9583333333358,
+    "payback_months": 9.904423459956725
+   },
+   "estimate": {
+    "naive": 0.0,
+    "capped": 0.0,
+    "margin_per_part": 25.807815275310833,
+    "cells_potential": 2909.806123764808,
+    "finishing_capacity": 2921.5260888790626
+   },
+   "naive_economics": {
+    "gross_per_year": 0.0,
+    "net_per_year": -9000.0,
+    "net_ci": 0.0,
+    "first_year": -21000.0,
+    "payback_months": null
+   }
+  },
+  {
+   "keys": [
+    "O1",
+    "O4"
+   ],
+   "name": "Kitting cart for part supply + Finishing cycle time -20%",
+   "des": {
+    "parts": 209.225,
+    "parts_ci": 9.45172578610664,
+    "margin_usd": 5280.65,
+    "margin_ci": 237.76371794156503,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 44005.416666666664,
+    "net_per_year": 30205.416666666664,
+    "net_ci": 1981.3643161797088,
+    "first_year": 12205.416666666664,
+    "payback_months": 7.151035272371127
+   }
+  },
+  {
+   "keys": [
+    "O3",
+    "O4"
+   ],
+   "name": "Low-friction liner and tip upgrade + Finishing cycle time -20%",
+   "des": {
+    "parts": 177.1,
+    "parts_ci": 8.64614444132507,
+    "margin_usd": 4470.175,
+    "margin_ci": 217.35961803458724,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 37251.458333333336,
+    "net_per_year": 25851.458333333336,
+    "net_ci": 1811.330150288227,
+    "first_year": 12351.458333333336,
+    "payback_months": 6.26657103483846
+   }
+  },
+  {
+   "keys": [
+    "O1",
+    "O3",
+    "O4"
+   ],
+   "name": "Kitting cart for part supply + Low-friction liner and tip upgrade + Finishing cycle time -20%",
+   "des": {
+    "parts": 277.625,
+    "parts_ci": 9.911346874221376,
+    "margin_usd": 7039.25,
+    "margin_ci": 248.92126355584185,
+    "base": 2841.1
+   },
+   "economics": {
+    "gross_per_year": 58660.41666666667,
+    "net_per_year": 42460.41666666667,
+    "net_ci": 2074.3438629653488,
+    "first_year": 22960.41666666667,
+    "payback_months": 5.511015161179529
+   }
+  }
+ ],
+ "sweep": [
+  {
+   "finishing_cycle_factor": 0.6,
+   "o1_parts": 98.975,
+   "ci": 3.386279058594593,
+   "base": 2961.3
+  },
+  {
+   "finishing_cycle_factor": 0.7,
+   "o1_parts": 99.475,
+   "ci": 3.351626744790391,
+   "base": 2959.85
+  },
+  {
+   "finishing_cycle_factor": 0.8,
+   "o1_parts": 95.875,
+   "ci": 3.7190903549374954,
+   "base": 2954.45
+  },
+  {
+   "finishing_cycle_factor": 0.9,
+   "o1_parts": 85.125,
+   "ci": 5.190204189845682,
+   "base": 2932.925
+  },
+  {
+   "finishing_cycle_factor": 1.0,
+   "o1_parts": 31.225,
+   "ci": 4.596906623060536,
+   "base": 2841.1
+  },
+  {
+   "finishing_cycle_factor": 1.1,
+   "o1_parts": 2.35,
+   "ci": 1.7839467426762292,
+   "base": 2629.25
+  },
+  {
+   "finishing_cycle_factor": 1.2,
+   "o1_parts": -1.725,
+   "ci": 0.556325,
+   "base": 2412.375
+  }
+ ]
+}
